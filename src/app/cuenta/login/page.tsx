@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const mayorista = searchParams.get('tipo') === 'mayorista'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -38,7 +39,7 @@ function LoginForm() {
       return
     }
 
-    router.push('/cuenta')
+    router.push(mayorista ? '/tienda' : '/cuenta')
     router.refresh()
   }
 
@@ -50,7 +51,7 @@ function LoginForm() {
           <Link href="/tienda" className="text-xs tracking-[0.2em] uppercase text-[var(--color-stone)] hover:text-[var(--color-charcoal)] transition-colors">
             volver a la tienda
           </Link>
-          <h1 className="font-display text-4xl font-light text-[var(--color-charcoal)] mt-4">Mi cuenta</h1>
+          <h1 className="font-display text-4xl font-light text-[var(--color-charcoal)] mt-4">{mayorista ? 'Acceso mayorista' : 'Mi cuenta'}</h1>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -102,7 +103,7 @@ function LoginForm() {
 
           <p className="text-center text-sm text-[var(--color-stone)] font-light">
             No tenes cuenta?{' '}
-            <Link href="/cuenta/registro" className="text-[var(--color-charcoal)] underline hover:text-[var(--color-stone)] transition-colors">
+            <Link href={mayorista ? '/cuenta/registro?tipo=mayorista' : '/cuenta/registro'} className="text-[var(--color-charcoal)] underline hover:text-[var(--color-stone)] transition-colors">
               Registrarse
             </Link>
           </p>

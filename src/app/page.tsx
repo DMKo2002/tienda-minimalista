@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
+import AccessGate from '@creart/tienda-core/AccessGate'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createServerSupabase, createAnonSupabase, TENANT_ID } from '@/lib/supabase-server'
 import { getStoreData } from '@creart/tienda-core/store-data'
@@ -72,6 +73,25 @@ async function loadHomeData(client: SupabaseClient, tenantId: string): Promise<H
   }
 }
 
+// Aparte del resto a propósito: si esta consulta falla, la home igual se ve.
+async function loadAccessGate(tenantId: string): Promise<boolean> {
+  try {
+    return await cached(`gate:${tenantId}`, 30_000, async () => {
+      const { data, error } = await createAnonSupabase()
+        .from('store_config')
+        .select('access_gate_enabled')
+        .eq('tenant_id', tenantId)
+        .limit(1)
+        .abortSignal(AbortSignal.timeout(HOME_DB_TIMEOUT_MS))
+      if (error) throw new Error(error.message)
+      return Boolean(data?.[0]?.access_gate_enabled)
+    })
+  } catch (err) {
+    console.error('[HomePage minimalista] no se pudo leer access_gate_enabled:', err)
+    return false
+  }
+}
+
 async function getHomeData(liveClient: SupabaseClient | null, tenantId: string): Promise<HomeData> {
   try {
     if (liveClient) return await loadHomeData(liveClient, tenantId)
@@ -108,8 +128,14 @@ export default async function HomePage() {
   const priceVisibility = (config as any)?.price_visibility ?? 'all'
   const showPrices = priceVisibility === 'all' || (priceVisibility === 'logged_in' && isLoggedIn)
 
+  // La cookie la escribe AccessGate al elegir "Acceso minorista".
+  const showGate = !isLoggedIn && !cookieStore.get('gounuri_gate') && await loadAccessGate(tenantId)
+
   return (
     <>
+      {showGate && (
+        <AccessGate storeName={storeName} logoUrl={config?.logo_url} imageUrl={(appearance as any)?.hero_image_url} />
+      )}
       <Navbar storeName={storeName} logoUrl={config?.logo_url} tourUrl={(config as any)?.video_360_url} />
 
       <main>
