@@ -1,6 +1,10 @@
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import AccessGate from '@creart/tienda-core/AccessGate'
+import ZiziAccessGate from '@/components/layout/ZiziAccessGate'
+
+// Pedido especial de Zizi: su pantalla de acceso manda "Acceso minorista" a login.
+const ZIZI_TENANT_ID = '52a8e80e-e863-45cd-9a02-41f492da64ad'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createServerSupabase, createAnonSupabase, TENANT_ID } from '@/lib/supabase-server'
 import { getStoreData } from '@creart/tienda-core/store-data'
@@ -133,8 +137,9 @@ export default async function HomePage() {
 
   return (
     <>
-      {showGate && (
-        <AccessGate storeName={storeName} logoUrl={config?.logo_url} imageUrl={(appearance as any)?.hero_image_url} />
+      {showGate && (tenantId === ZIZI_TENANT_ID
+        ? <ZiziAccessGate storeName={storeName} logoUrl={config?.logo_url} imageUrl={(appearance as any)?.hero_image_url} />
+        : <AccessGate storeName={storeName} logoUrl={config?.logo_url} imageUrl={(appearance as any)?.hero_image_url} />
       )}
       <Navbar storeName={storeName} logoUrl={config?.logo_url} tourUrl={(config as any)?.video_360_url} />
 
