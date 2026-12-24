@@ -134,18 +134,22 @@ export default async function HomePage() {
 
   // La cookie la escribe AccessGate al elegir "Acceso minorista".
   const showGate = !isLoggedIn && !cookieStore.get('gounuri_gate') && await loadAccessGate(tenantId)
+  // En Zizi el acceso reemplaza al hero en vez de tapar la página.
+  const ziziGate = showGate && tenantId === ZIZI_TENANT_ID
 
   return (
     <>
-      {showGate && (tenantId === ZIZI_TENANT_ID
-        ? <ZiziAccessGate storeName={storeName} logoUrl={config?.logo_url} imageUrl={(appearance as any)?.hero_image_url} />
-        : <AccessGate storeName={storeName} logoUrl={config?.logo_url} imageUrl={(appearance as any)?.hero_image_url} />
+      {showGate && !ziziGate && (
+        <AccessGate storeName={storeName} logoUrl={config?.logo_url} imageUrl={(appearance as any)?.hero_image_url} />
       )}
       <Navbar storeName={storeName} logoUrl={config?.logo_url} tourUrl={(config as any)?.video_360_url} />
 
       <main>
 
         {/* ── HERO ─────────────────────────────────────────────── */}
+        {ziziGate ? (
+          <ZiziAccessGate storeName={storeName} logoUrl={config?.logo_url} imageUrl={(appearance as any)?.hero_image_url} />
+        ) : (
         <section
           className="relative min-h-screen flex items-end pb-20 overflow-hidden bg-[#E3E0DA]"
         >
@@ -217,6 +221,7 @@ export default async function HomePage() {
           <div className="absolute left-6 top-32 bottom-20 w-px bg-[var(--color-charcoal)]/10 hidden lg:block" />
 
         </section>
+        )}
 
         {/* ── FEATURED COLLECTION ──────────────────────────────── */}
         <section className="w-full px-6 py-24">

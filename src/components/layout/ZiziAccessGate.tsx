@@ -1,11 +1,8 @@
-'use client'
-
-// Pantalla de acceso SOLO para Zizi (pedido especial). Es igual a la de
-// @creart/tienda-core/AccessGate, salvo que "Acceso minorista" lleva a
-// /cuenta/login (Zizi usa price_visibility = 'logged_in': el minorista
-// también tiene que ingresar para ver precios). Las demás tiendas siguen
-// usando la de tienda-core, sin cambios.
-import { useEffect } from 'react'
+// Portada de acceso SOLO para Zizi (pedido especial). A diferencia de la de
+// @creart/tienda-core/AccessGate, no bloquea la página: ocupa el lugar del hero
+// de la home, así se puede hacer scroll y usar el menú sin ingresar.
+// "Acceso minorista" lleva a /cuenta/login (Zizi usa price_visibility =
+// 'logged_in': el minorista también tiene que ingresar para ver precios).
 import Link from 'next/link'
 
 interface Props {
@@ -15,17 +12,12 @@ interface Props {
 }
 
 export default function ZiziAccessGate({ storeName, logoUrl, imageUrl }: Props) {
-  useEffect(() => {
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = prev }
-  }, [])
-
   const button = 'w-full py-4 text-xs tracking-[0.2em] uppercase text-center transition-colors'
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Ingresar a ${storeName}`}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-[#E3E0DA]">
+    <section aria-label={`Ingresar a ${storeName}`}
+      className="relative min-h-screen flex items-center justify-center px-6 py-28 overflow-hidden bg-[#E3E0DA]">
+      <h1 className="sr-only">{storeName}</h1>
       {imageUrl && (
         <>
           <img src={imageUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
@@ -45,6 +37,6 @@ export default function ZiziAccessGate({ storeName, logoUrl, imageUrl }: Props) 
           Acceso mayorista
         </Link>
       </div>
-    </div>
+    </section>
   )
 }
