@@ -3,8 +3,8 @@
 // Portada de acceso SOLO para Zizi (pedido especial). A diferencia de la de
 // @creart/tienda-core/AccessGate, no bloquea la página: ocupa el lugar del hero
 // de la home, así se puede hacer scroll y usar el menú sin ingresar.
-// La ventana con los botones se desvanece al bajar y no vuelve a aparecer
-// hasta que se recarga la página.
+// La ventana con los botones se desvanece al bajar y no reaparece al subir:
+// vuelve solo con "Home" o el logo (cualquier link a "/"), o al recargar.
 // "Acceso minorista" lleva a /cuenta/login (Zizi usa price_visibility =
 // 'logged_in': el minorista también tiene que ingresar para ver precios).
 import { useEffect, useState } from 'react'
@@ -13,9 +13,6 @@ import Link from 'next/link'
 // Píxeles de scroll a partir de los cuales se oculta la ventana.
 const HIDE_AFTER = 80
 
-// Fuera del componente para que siga oculta si navega a otra página y vuelve a la home.
-let dismissed = false
-
 interface Props {
   storeName: string
   logoUrl?: string | null
@@ -23,19 +20,39 @@ interface Props {
 }
 
 export default function ZiziAccessGate({ storeName, logoUrl, imageUrl }: Props) {
-  const [hidden, setHidden] = useState(dismissed)
+  const [hidden, setHidden] = useState(false)
 
   useEffect(() => {
-    if (dismissed) return
+    // true desde el clic en Home/logo hasta llegar arriba: evita que el propio
+    // desplazamiento hacia arriba vuelva a ocultar la ventana.
+    let returning = false
+
     const onScroll = () => {
-      if (window.scrollY <= HIDE_AFTER) return
-      dismissed = true
-      setHidden(true)
-      window.removeEventListener('scroll', onScroll)
+      if (window.scrollY > HIDE_AFTER) {
+        if (!returning) setHidden(true)
+      } else if (returning) {
+        returning = false
+        setHidden(false)
+      }
     }
+
+    // Viniendo de otra página el componente se monta de nuevo y ya aparece visible;
+    // esto cubre el clic en Home/logo estando en la home.
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+      const link = (e.target as Element | null)?.closest?.('a')
+      if (link?.getAttribute('href') !== '/') return
+      returning = true
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      onScroll()
+    }
+
     window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll()
-    return () => window.removeEventListener('scroll', onScroll)
+    document.addEventListener('click', onClick, true)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      document.removeEventListener('click', onClick, true)
+    }
   }, [])
 
   const button = 'w-full py-4 text-xs tracking-[0.2em] uppercase text-center transition-colors'
