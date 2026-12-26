@@ -137,6 +137,138 @@ export default async function HomePage() {
   // En Zizi el acceso reemplaza al hero en vez de tapar la página.
   const ziziGate = showGate && tenantId === ZIZI_TENANT_ID
 
+  // Pedido especial de Zizi: título en español y orden Hero → MoodBoard →
+  // Productos destacados → banda. El resto de las tiendas sigue igual.
+  const isZizi = tenantId === ZIZI_TENANT_ID
+
+  // ── FEATURED COLLECTION ──
+  const featuredSection = (
+  <section className="w-full px-6 py-24">
+
+    <div className="flex items-center justify-between mb-12">
+      <div>
+        <p className="text-xs tracking-[0.2em] uppercase text-[var(--color-stone)] mb-2">
+          Selección
+        </p>
+        <h2 className="font-display text-4xl font-light text-[var(--color-charcoal)]">
+          {isZizi ? 'Productos Destacados' : 'Featured Collection'}
+        </h2>
+      </div>
+      <Link
+        href="/tienda"
+        className="hidden md:inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase text-[var(--color-stone)] hover:text-[var(--color-charcoal)] transition-colors"
+      >
+        Ver todo <ArrowRight size={13} />
+      </Link>
+    </div>
+
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+      {products?.map((product: any, i: number) => {
+        const cover = product.product_images?.find((img: any) => img.is_cover) ?? product.product_images?.[0]
+        const retailPrice = product.variants?.[0]?.price_rules?.find((p: any) => p.type === 'retail' && p.active)?.price
+        const wholesalePrice = product.variants?.[0]?.price_rules?.find((p: any) => p.type === 'wholesale' && p.active)?.price
+
+        const colors = [...new Set((product.variants ?? []).map((v: any) => v.color).filter(Boolean))] as string[]
+        const sizes = [...new Set((product.variants ?? []).map((v: any) => v.size).filter(Boolean))] as string[]
+
+        return (
+          <ProductCard
+            key={product.id}
+            id={product.id}
+            name={product.name}
+            slug={product.slug}
+            coverUrl={cover?.url}
+            retailPrice={retailPrice}
+            wholesalePrice={wholesalePrice}
+            showPrices={showPrices}
+            priceVisibility={priceVisibility}
+            colors={colors}
+            sizes={sizes}
+            index={i}
+          />
+        )
+      })}
+
+      {(!products || products.length === 0) && (
+        <div className="col-span-4 py-20 text-center">
+          <p className="text-[var(--color-stone)] font-light">
+            Los productos se mostrarán aquí
+          </p>
+        </div>
+      )}
+    </div>
+
+    {/* Mobile ver todo */}
+    <div className="mt-10 text-center md:hidden">
+      <Link href="/tienda" className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase text-[var(--color-stone)]">
+        Ver todos los productos <ArrowRight size={13} />
+      </Link>
+    </div>
+
+  </section>
+  )
+
+  // ── BANNER INTERMEDIO ──
+  const bannerSection = (
+  <section
+    className="py-24 px-6"
+    style={{ backgroundColor: (appearance as any)?.banner_bg_color || '#A4A49C' }}
+  >
+    <div className="max-w-3xl mx-auto text-center">
+      <p className="text-xs tracking-[0.3em] uppercase text-white/40 mb-6">Los Destacados</p>
+      <h2 className="font-display text-5xl md:text-6xl font-light italic text-white leading-tight mb-8">
+        Conocé productos especialmente<br />elegidos para vos
+      </h2>
+      <Link
+        href="/tienda"
+        className="inline-flex items-center gap-3 text-xs tracking-[0.2em] uppercase text-white border-b border-white/30 pb-1 hover:border-white transition-colors"
+      >
+        Shop now <ArrowRight size={13} />
+      </Link>
+    </div>
+  </section>
+  )
+
+  // ── MOODBOARD ──
+  const moodboardSection = (
+  <section className="w-full px-6 py-24">
+    <div className="mb-10">
+      <p className="text-xs tracking-[0.2em] uppercase text-[var(--color-stone)] mb-2">Instagram</p>
+      <h2 className="font-display text-3xl font-light text-[var(--color-charcoal)]">MoodBoard</h2>
+      <p className="text-sm text-[var(--color-stone)] mt-2 font-light">
+        Descubrí nuestras selecciones diseñadas para destacar, redefiniendo la elegancia contemporánea
+      </p>
+    </div>
+
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      {['#E3E0DA', '#CECCC5', '#B9B8B1', '#A4A49C'].map((bg, i) => {
+        const imgUrl = asset(`moodboard_${i + 1}`)
+        return (
+          <div
+            key={i}
+            className="aspect-square overflow-hidden opacity-0 animate-fade-up relative"
+            style={{
+              backgroundColor: bg,
+              animationDelay: `${i * 100}ms`,
+              animationFillMode: 'forwards'
+            }}
+          >
+            {imgUrl && (
+              <Image
+                src={imgUrl}
+                alt={`Mood ${i + 1}`}
+                fill
+                className="object-cover"
+                sizes="(max-width: 768px) 50vw, 25vw"
+              />
+            )}
+          </div>
+        )
+      })}
+    </div>
+  </section>
+  )
+
   return (
     <>
       {showGate && !ziziGate && (
@@ -223,127 +355,11 @@ export default async function HomePage() {
         </section>
         )}
 
-        {/* ── FEATURED COLLECTION ──────────────────────────────── */}
-        <section className="w-full px-6 py-24">
-
-          <div className="flex items-center justify-between mb-12">
-            <div>
-              <p className="text-xs tracking-[0.2em] uppercase text-[var(--color-stone)] mb-2">
-                Selección
-              </p>
-              <h2 className="font-display text-4xl font-light text-[var(--color-charcoal)]">
-                Featured Collection
-              </h2>
-            </div>
-            <Link
-              href="/tienda"
-              className="hidden md:inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase text-[var(--color-stone)] hover:text-[var(--color-charcoal)] transition-colors"
-            >
-              Ver todo <ArrowRight size={13} />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {products?.map((product: any, i: number) => {
-              const cover = product.product_images?.find((img: any) => img.is_cover) ?? product.product_images?.[0]
-              const retailPrice = product.variants?.[0]?.price_rules?.find((p: any) => p.type === 'retail' && p.active)?.price
-              const wholesalePrice = product.variants?.[0]?.price_rules?.find((p: any) => p.type === 'wholesale' && p.active)?.price
-
-              const colors = [...new Set((product.variants ?? []).map((v: any) => v.color).filter(Boolean))] as string[]
-              const sizes = [...new Set((product.variants ?? []).map((v: any) => v.size).filter(Boolean))] as string[]
-
-              return (
-                <ProductCard
-                  key={product.id}
-                  id={product.id}
-                  name={product.name}
-                  slug={product.slug}
-                  coverUrl={cover?.url}
-                  retailPrice={retailPrice}
-                  wholesalePrice={wholesalePrice}
-                  showPrices={showPrices}
-                  priceVisibility={priceVisibility}
-                  colors={colors}
-                  sizes={sizes}
-                  index={i}
-                />
-              )
-            })}
-
-            {(!products || products.length === 0) && (
-              <div className="col-span-4 py-20 text-center">
-                <p className="text-[var(--color-stone)] font-light">
-                  Los productos se mostrarán aquí
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* Mobile ver todo */}
-          <div className="mt-10 text-center md:hidden">
-            <Link href="/tienda" className="inline-flex items-center gap-2 text-xs tracking-[0.15em] uppercase text-[var(--color-stone)]">
-              Ver todos los productos <ArrowRight size={13} />
-            </Link>
-          </div>
-
-        </section>
-
-        {/* ── BANNER INTERMEDIO ────────────────────────────────── */}
-        <section
-          className="py-24 px-6"
-          style={{ backgroundColor: (appearance as any)?.banner_bg_color || '#A4A49C' }}
-        >
-          <div className="max-w-3xl mx-auto text-center">
-            <p className="text-xs tracking-[0.3em] uppercase text-white/40 mb-6">Los Destacados</p>
-            <h2 className="font-display text-5xl md:text-6xl font-light italic text-white leading-tight mb-8">
-              Conocé productos especialmente<br />elegidos para vos
-            </h2>
-            <Link
-              href="/tienda"
-              className="inline-flex items-center gap-3 text-xs tracking-[0.2em] uppercase text-white border-b border-white/30 pb-1 hover:border-white transition-colors"
-            >
-              Shop now <ArrowRight size={13} />
-            </Link>
-          </div>
-        </section>
-
-        {/* ── MOODBOARD ────────────────────────────────────────── */}
-        <section className="w-full px-6 py-24">
-          <div className="mb-10">
-            <p className="text-xs tracking-[0.2em] uppercase text-[var(--color-stone)] mb-2">Instagram</p>
-            <h2 className="font-display text-3xl font-light text-[var(--color-charcoal)]">MoodBoard</h2>
-            <p className="text-sm text-[var(--color-stone)] mt-2 font-light">
-              Descubrí nuestras selecciones diseñadas para destacar, redefiniendo la elegancia contemporánea
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {['#E3E0DA', '#CECCC5', '#B9B8B1', '#A4A49C'].map((bg, i) => {
-              const imgUrl = asset(`moodboard_${i + 1}`)
-              return (
-                <div
-                  key={i}
-                  className="aspect-square overflow-hidden opacity-0 animate-fade-up relative"
-                  style={{
-                    backgroundColor: bg,
-                    animationDelay: `${i * 100}ms`,
-                    animationFillMode: 'forwards'
-                  }}
-                >
-                  {imgUrl && (
-                    <Image
-                      src={imgUrl}
-                      alt={`Mood ${i + 1}`}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 768px) 50vw, 25vw"
-                    />
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </section>
+        {isZizi ? (
+          <>{moodboardSection}{featuredSection}{bannerSection}</>
+        ) : (
+          <>{featuredSection}{bannerSection}{moodboardSection}</>
+        )}
 
       </main>
 
